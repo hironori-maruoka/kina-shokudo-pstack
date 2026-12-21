@@ -22,7 +22,7 @@ Commit(i) == /\ sent[i] > 0
 Receive(i) == /\ replies[i] > 0
               /\ replies' = [replies EXCEPT ![i] = @ - 1]
               /\ acked' = acked \cup {i}
-              /\ pending' = IF Mode \in {"stale", "fixed"} \/ pending = i THEN 0 ELSE pending
+              /\ pending' = IF Mode = "stale" \/ pending = i THEN 0 ELSE pending
               /\ UNCHANGED <<issued, sent, saved, attempts>>
 Lose(i) == /\ replies[i] > 0
            /\ replies' = [replies EXCEPT ![i] = @ - 1]

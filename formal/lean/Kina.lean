@@ -128,7 +128,7 @@ theorem newIntent (s : Ledger) (k j : Key) (t : Ticket) (hs : well s)
   ⟨(create s j _ (hs.1 k t old).2 missing).2, (Nat.ne_of_lt (hs.1 k t old).1).symm⟩
 
 def ack (pending : Option Key) (reply : Key) : Option Key :=
-  if pending = some reply then none else none
+  if pending = some reply then none else pending
 theorem staleSafe (p r : Key) (h : p ≠ r) : ack (some p) r = some p := by
   simp [ack,h]
 theorem ownAck (p : Key) : ack (some p) p = none := by simp [ack]
