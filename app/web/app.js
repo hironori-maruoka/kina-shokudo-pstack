@@ -132,12 +132,20 @@ function confirmationPage() {
       <p role="alert"></p>
     </section>
   `);
-  view.querySelector('[data-testid=change]').onclick = () => {
+  const change = view.querySelector('[data-testid=change]');
+  const submit = view.querySelector('[data-testid=submit]');
+  let submitting = false;
+  change.onclick = () => {
+    if (submitting) return;
     sessionStorage.removeItem('draft');
     draft = null;
     navigate('/order');
   };
-  view.querySelector('[data-testid=submit]').onclick = async () => {
+  submit.onclick = async () => {
+    if (submitting) return;
+    submitting = true;
+    submit.disabled = true;
+    change.disabled = true;
     const alert = view.querySelector('[role=alert]');
     const connection = view.querySelector('.connection span');
     connection.textContent = '送信中';
@@ -152,6 +160,10 @@ function confirmationPage() {
     } catch {
       alert.textContent = '注文結果を確認できません。もう一度確認してください。';
       connection.textContent = '結果未確認';
+    } finally {
+      submitting = false;
+      submit.disabled = false;
+      change.disabled = false;
     }
   };
 }

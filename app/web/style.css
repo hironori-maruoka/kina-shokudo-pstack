@@ -89,7 +89,7 @@ small, time { font-size: 14px; color: var(--muted); }
 .receipt .line { padding: 14px 0; border-bottom: 1px dashed #c7beaa; }
 .receipt .amount { margin-top: 19px; }
 .checkout { position: relative; margin-top: 24px; padding-top: 33px; }
-.connection { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 1; line-height: 20px; white-space: nowrap; }
+.connection { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 1; line-height: 20px; white-space: nowrap; pointer-events: none; }
 .connection span { color: var(--teal); font-size: 14px; font-weight: 600; }
 .connection span::before { display: inline-block; content: ''; width: 8px; height: 8px; background: #26895b; margin: 0 7px 1px 0; border-radius: 50%; }
 [role=alert], .paper [role=alert] { color: #a43417; padding: 16px 0; }
@@ -155,7 +155,6 @@ time { font-size: 17px; }
 }
 @media (max-width: 540px) {
   .bar, main { width: calc(100% - 32px); }
-  .connection { padding: 0 24px 52px; }
 }
 @media (max-width: 365px) {
   .product { grid-template-columns: 25% 1fr; gap: 9px; padding-right: 10px; }
