@@ -244,7 +244,7 @@ function confirmationPage() {
     const timer = setTimeout(unconfirmed, 2000);
     try {
       const order = await request('/api/orders', 'POST', sent);
-      if (!matches() || order.requestId !== sent.requestId) return;
+      if (order.requestId !== sent.requestId) return;
       last = order;
       cart = {};
       draft = null;
