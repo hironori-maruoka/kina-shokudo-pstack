@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#124f48">
+  <title>きな食堂</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <symbol id="mark" viewBox="0 0 48 48">
+        <path fill="currentColor" d="M3 22h42a21 21 0 0 1-42 0ZM14 41h20v4H14z"/>
+        <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3">
+          <path d="M15 16c-5-5 5-6 0-11M24 16c-5-5 5-7 0-13M33 16c-5-5 5-6 0-11"/>
+        </g>
+      </symbol>
+      <symbol id="curry" viewBox="0 0 160 140">
+        <g transform="rotate(-12 80 70)">
+          <ellipse cx="78" cy="78" rx="69" ry="52" fill="#513218" opacity=".16"/>
+          <ellipse cx="78" cy="72" rx="69" ry="52" fill="#dfd9ba" stroke="#8b805c" stroke-width="1.3"/>
+          <ellipse cx="78" cy="69" rx="69" ry="52" fill="#fffef7" stroke="#ccbe95"/>
+          <ellipse cx="78" cy="69" rx="65" ry="48" stroke="#186858" stroke-width="2.5" fill="none"/>
+          <ellipse cx="78" cy="69" rx="57" ry="41" fill="#ebe8d3"/>
+          <path fill="#863a18" d="M75 30q56 3 59 38t-51 41q-31 3-49-15L52 62Z"/>
+          <path fill="#bb581d" d="M69 32q57-1 64 32 3 26-27 36T39 96L53 56Z"/>
+          <path fill="#e59436" d="m96 43 13 4 2 10-14 4-9-7ZM108 73l10-8 9 6-3 12-11 1Zm-40 9 13 1 6 9-11 6-12-6Z"/>
+          <g fill="#793318"><path d="m82 64 13-2 7 9-5 9H83l-6-9Zm14 22 11-2 5 8-10 6-9-5ZM116 55l8 3 3 5-8 3-6-5Z"/></g>
+          <path d="m84 65 10-1 5 6-13 2Zm12 23 10-2 3 4-11 3Z" fill="#a94c26"/>
+          <path d="M24 76Q19 52 44 39q27-16 38-5t-1 27L65 81Q43 105 24 76" fill="#e3d3a8"/>
+          <path d="M23 67Q23 45 51 34q23-9 30 0t-5 23L60 79Q39 97 23 74" fill="#fffdf0"/>
+          <path d="M29 68l3-4m3-9 4-3m8-9 4-1m5 8 4 2m6-14 5 1M44 74l4-2m8-7 1-3M37 73l-2-3" fill="none" stroke="#eadab7" stroke-width="3" stroke-linecap="round"/>
+          <path d="m46 57 4-2m5 1 2 1m-5-6 2-1m-4 12 2-2m-8 1 1 1" fill="none" stroke="#39733f" stroke-width="2.5" stroke-linecap="round"/>
+          <path fill="#d94c36" d="m35 82 7-3 10 2-1 7 8 2-4 9-15-4-4-7Z"/>
+          <path d="m41 85 5 4m2 5 3-2" stroke="#ffab72" stroke-width="2.5"/>
+          <path d="M113 49q4 0 6 3M91 44l2 2m-8 36 5 1m21 9 5-2" stroke="#ffb140" stroke-linecap="round" stroke-width="2"/>
+        </g>
+      </symbol>
+      <symbol id="ramen" viewBox="0 0 160 140">
+        <ellipse cx="80" cy="81" rx="59" ry="54" fill="#653517" opacity=".15"/>
+        <ellipse cx="80" cy="74" rx="59" ry="55" fill="#ae3821"/>
+        <ellipse cx="80" cy="69" rx="60" ry="55" fill="#fff9ec" stroke="#cc4a27" stroke-width="2"/>
+        <ellipse cx="80" cy="69" rx="55" ry="50" fill="none" stroke="#c64228" stroke-width="4" stroke-dasharray="2 4"/>
+        <ellipse cx="80" cy="69" rx="50" ry="45" fill="#80451c"/>
+        <ellipse cx="80" cy="71" rx="48" ry="42" fill="#b96926"/>
+        <g fill="none" stroke="#ffd566" stroke-width="3.3" stroke-linecap="round">
+          <path d="M39 57q20-15 38-3t31 4m-75 5q24-16 42-3t35 4m-76 5q18-12 38-4t43 8M58 78q9-8 22 0t34 6M83 89q15 10 30 2M72 92q19 16 35 6M76 103l10 4"/>
+        </g>
+        <path fill="#283d30" d="m80 16 29 2-3 32-28-2Zm29 15 26 8-10 26-23-8Z"/>
+        <path fill="none" stroke="#476144" stroke-width="2" d="m85 21 12 1m-8 7 15 1m8 7 9 2m-8 10 14 4"/>
+        <path fill="#e9a157" d="m50 33 7-3 19 19-7 4Zm-8 10 4-6 22 19-6 4Z"/>
+        <g transform="rotate(-32 55 87)">
+          <ellipse cx="55" cy="88" rx="20" ry="16" fill="#9d442a"/>
+          <ellipse cx="55" cy="85" rx="19" ry="15" fill="#f5b083"/>
+          <path d="M69 85q-3 12-17 10t-12-12q2-11 16-9t10 12q-3 7-12 4t-4-9q7-4 9 3" stroke="#bc5230" fill="none" stroke-width="3"/>
+        </g>
+        <ellipse cx="106" cy="80" rx="14" ry="18" transform="rotate(23 106 80)" fill="#fff8e1"/>
+        <circle cx="105" cy="83" r="9.5" fill="#f38418"/><path d="M99 82q2-5 5-5" stroke="#ffc932" stroke-width="3" fill="none"/>
+        <g stroke="#459047" stroke-width="3.7" fill="#9fcb5c">
+          <circle cx="74" cy="62" r="4"/><circle cx="87" cy="56" r="4.6"/><circle cx="90" cy="67" r="4"/><circle cx="81" cy="73" r="3.5"/><circle cx="68" cy="51" r="3.4"/>
+        </g>
+        <circle cx="109" cy="101" r="2" fill="#ffbe58"/><circle cx="94" cy="99" r="1.5" fill="#ffbe58"/>
+      </symbol>
+      <symbol id="coffee" viewBox="0 0 160 140">
+        <ellipse cx="76" cy="81" rx="60" ry="47" fill="#743119" opacity=".14"/>
+        <ellipse cx="76" cy="76" rx="60" ry="47" fill="#c0c4a8" stroke="#778976"/>
+        <ellipse cx="76" cy="72" rx="60" ry="47" fill="#fffdf2" stroke="#d1cbb1"/>
+        <ellipse cx="76" cy="72" rx="54" ry="42" fill="none" stroke="#186858" stroke-width="2"/>
+        <ellipse cx="76" cy="75" rx="41" ry="31" fill="#ded6bc"/>
+        <path fill="none" stroke="#104940" stroke-width="11" d="M106 48c44-14 42 33 1 31"/>
+        <path fill="none" stroke="#458675" stroke-width="4" d="M106 46c43-11 42 26 2 29"/>
+        <path fill="#11564e" d="M34 51q0 50 41 51t42-51Z"/>
+        <path fill="#2b6f61" d="M42 65q7 26 24 29l-1-15Z"/>
+        <ellipse cx="75" cy="50" rx="42" ry="31" fill="#f9f9ed" stroke="#337363" stroke-width="2"/>
+        <ellipse cx="75" cy="50" rx="36" ry="25" fill="#ddc69c"/>
+        <ellipse cx="75" cy="53" rx="35" ry="22" fill="#582812"/>
+        <path fill="#381b10" d="M42 54q31-17 65-6-1 21-30 24T42 54Z"/>
+        <path fill="none" stroke="#d89b58" stroke-width="3" stroke-linecap="round" d="M48 45q10-11 29-9m6 0 6 1"/>
+        <g fill="#b9783a"><circle cx="103" cy="50" r="2"/><circle cx="100" cy="45" r="1.5"/><circle cx="97" cy="41" r="1.1"/></g>
+        <path fill="none" stroke="#89684b" stroke-linecap="round" stroke-width="2.4" opacity=".65" d="M66 32C55 20 76 21 64 9m19 21C71 19 91 16 83 5"/>
+      </symbol>
+    </defs>
+  </svg>
+  <header>
+    <div class="bar">
+      <div class="brand"><svg aria-hidden="true"><use href="#mark"/></svg>きな食堂</div>
+      <div id="seat"></div>
+    </div>
+  </header>
+  <main id="view" tabindex="-1"></main>
+</body>
+</html>

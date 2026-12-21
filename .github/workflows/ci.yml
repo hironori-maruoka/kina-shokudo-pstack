@@ -63,6 +63,7 @@ jobs:
           npm run test:lean
           test -s evidence/lean/axioms.log
           test -s evidence/lean/vectors.csv
+          test -s evidence/lean/http-observed.csv
       - name: Preserve lean evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -91,7 +92,15 @@ jobs:
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
       - name: Replay delayed responses, retries and kitchen conflicts
         run: |
+          node --check app/web/app.js
+          node --check app/server.mjs
+          node --check app/store.mjs
           npm run test:browser
+          test -s evidence/browser/restaurant/F2-recovered.png
+          test -s evidence/browser/restaurant/V-history.png
+          test -s evidence/browser/restaurant/V-kitchen.png
+          test -s evidence/browser/contract.json
+          test -s evidence/browser/contract2.json
           test -s evidence/browser/results.json
           test -s evidence/browser/fixed-after-reload.png
       - name: Preserve browser evidence
@@ -115,9 +124,11 @@ jobs:
           TLC: ${{ needs.tla.result }}
           LEAN: ${{ needs.lean.result }}
           BROWSER: ${{ needs.browser.result }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
+          echo "Run $GITHUB_RUN_ID / PR $PR_NUMBER / Attempt $GITHUB_RUN_ATTEMPT"
           echo "Head: $HEAD_SHA | Base: $BASE_SHA | Tested: $GITHUB_SHA"
           echo "TLA+: $TLC | Lean: $LEAN | Playwright: $BROWSER" | tee -a "$GITHUB_STEP_SUMMARY"
           test "$TLC" = success
