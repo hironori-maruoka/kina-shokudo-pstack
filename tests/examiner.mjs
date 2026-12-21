@@ -1,5 +1,3 @@
-// Independent hold-out. The expected basket, price and transition data come from
-// the contract. No application helpers are imported apart from start().
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
@@ -255,7 +253,6 @@ await runCase('F1', 'Permutation, conflict, and same meal as a new intent', asyn
   check('permutation.conflict', 409, conflict.code);
   stored('permutation.preserved', [ticket(n, items)]);
   if (second) {
-    // At menu prices 3 coffees and 1 ramen have equal value.
     const swapped = [line('ramen', 5), ...other];
     check('permutation.equalValue', total(items), total(swapped));
     check('permutation.differentProducts', 409, (await post(a, 11, swapped)).code);

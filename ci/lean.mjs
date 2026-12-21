@@ -60,3 +60,7 @@ execFileSync(process.execPath, [resolve('tests/diff.mjs')], {
   cwd: out,
   stdio: 'inherit',
 });
+execFileSync(process.execPath, [resolve('tests/http-diff.mjs')], {
+  cwd: out,
+  stdio: 'inherit',
+});
