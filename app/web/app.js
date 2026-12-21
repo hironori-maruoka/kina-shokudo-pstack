@@ -26,7 +26,12 @@ const arrow =
 async function request(path, method = 'GET', body) {
   const res = await fetch(path, {
     method,
-    headers: body && { 'Content-Type': 'application/json' },
+    headers: body && {
+      'Content-Type': 'application/json',
+      ...(path === '/api/orders' && method === 'POST'
+        ? { 'If-Visit-Match': menu.visitId }
+        : {}),
+    },
     body: body && JSON.stringify(body),
   });
   if (!res.ok) throw new Error(String(res.status));
@@ -50,6 +55,7 @@ let cart;
 let last;
 let draft;
 let pending;
+let visitChanged = false;
 let historyVersion = 0;
 const storageKey = (name) => 'kina:' + menu.visitId + ':' + name;
 function save(name, value) {
@@ -153,10 +159,14 @@ function menuPage() {
       .querySelectorAll('button');
     minus.onclick = () => {
       cart[productId]--;
+      draft = null;
+      save('draft', null);
       update();
     };
     plus.onclick = () => {
       cart[productId] = (cart[productId] || 0) + 1;
+      draft = null;
+      save('draft', null);
       update();
     };
   }
@@ -244,8 +254,17 @@ function confirmationPage() {
       save('pending', null);
       save('last', last);
       navigate('/order/complete');
-    } catch {
-      unconfirmed();
+    } catch (error) {
+      if (error.message === '412' && matches()) {
+        visitChanged = true;
+        pending = null;
+        draft = null;
+        save('pending', null);
+        save('draft', null);
+        renderOrder();
+      } else {
+        unconfirmed();
+      }
     } finally {
       clearTimeout(timer);
     }
@@ -313,6 +332,11 @@ async function historyPage() {
 }
 function renderOrder() {
   historyVersion++;
+  if (visitChanged)
+    return show(
+      '来店が変更されました',
+      '<p role="alert">来店が変更されました。元の注文の再送を停止しました。ページを開き直してください。</p>',
+    );
   if (pending) {
     draft = pending;
     if (location.pathname !== '/order/confirm')
@@ -359,11 +383,14 @@ async function kitchen() {
   const alert = view.querySelector('[role=alert]');
   let previous;
   let version = 0;
+  let acceptedVersion = 0;
   async function refresh() {
     const current = ++version;
     try {
       const { orders } = await request('/api/kitchen/orders');
-      if (current !== version) return;
+      if (current <= acceptedVersion) return;
+      acceptedVersion = current;
+      alert.textContent = '';
       const snapshot = JSON.stringify(orders);
       if (snapshot === previous) return;
       previous = snapshot;
@@ -373,7 +400,8 @@ async function kitchen() {
         ? orders.map(ticket).join('')
         : '<p class="empty">まだ注文はありません</p>';
     } catch {
-      alert.textContent = '伝票を取得できません。接続を確認してください。';
+      if (current > acceptedVersion)
+        alert.textContent = '伝票を取得できません。接続を確認してください。';
     }
   }
   board.onclick = async (event) => {

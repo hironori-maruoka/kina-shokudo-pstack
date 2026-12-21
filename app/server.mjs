@@ -100,7 +100,13 @@ export async function start({
     }
     if (method === 'POST' && pathname === '/api/orders') {
       if (!user?.visitId) throw new OrderError(403, '来店セッションが必要です');
-      const { order, created } = store.place(user, await body(req));
+      const input = await body(req);
+      if (
+        headers['if-visit-match'] !== undefined &&
+        headers['if-visit-match'] !== user.visitId
+      )
+        throw new OrderError(412, '来店が変更されました');
+      const { order, created } = store.place(user, input);
       return json(res, created ? 201 : 200, order);
     }
     if (method === 'GET' && pathname === '/api/kitchen/orders')
