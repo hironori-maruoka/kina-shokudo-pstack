@@ -43,6 +43,7 @@ export function openStore(dbPath, failAfterHeader) {
       staff_id TEXT,
       CHECK((status = 'accepted') = (staff_id IS NULL))
     ) STRICT;
+    CREATE UNIQUE INDEX IF NOT EXISTS order_identity ON orders(visit_id, request_id);
     CREATE TABLE IF NOT EXISTS order_items (
       order_id INTEGER NOT NULL REFERENCES orders(id),
       product_id TEXT NOT NULL,
@@ -75,6 +76,18 @@ export function openStore(dbPath, failAfterHeader) {
     const total = items.reduce((sum, item) => sum + item.quantity * item.priceYen, 0);
     db.exec('BEGIN IMMEDIATE');
     try {
+      const previous = db.prepare(`
+        SELECT id FROM orders WHERE visit_id = ? AND request_id = ?
+      `).get(guest.visitId, requestId);
+      if (previous) {
+        const order = orderById(previous.id);
+        if (order.items.length !== items.length || items.some((item) =>
+          !order.items.some((saved) => saved.productId === item.productId &&
+            saved.quantity === item.quantity)))
+          throw new OrderError(409, '同じ注文の識別子で明細を変更できません');
+        db.exec('COMMIT');
+        return { order, created: false };
+      }
       const { lastInsertRowid: id } = db.prepare(`
         INSERT INTO orders (visit_id, table_no, request_id, created_at, total_yen)
         VALUES (?, ?, ?, ?, ?)
@@ -91,7 +104,7 @@ export function openStore(dbPath, failAfterHeader) {
         insert.run(id, item.productId, item.name, item.quantity, item.priceYen);
       const order = orderById(id);
       db.exec('COMMIT');
-      return order;
+      return { order, created: true };
     } catch (error) {
       db.exec('ROLLBACK');
       throw error;
