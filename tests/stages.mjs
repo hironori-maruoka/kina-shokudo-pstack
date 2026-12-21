@@ -165,6 +165,8 @@ try {
       ),
       expected,
     );
+    assert.equal(data.triple.posts, process.argv[2] === 'before' ? 3 : 1);
+    assert.equal(data.parallel.posts, 3);
     assert.equal(data.triple.requests, 1);
     assert.equal(data.parallel.requests, 1);
   }
