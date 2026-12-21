@@ -8,8 +8,10 @@
   "scripts": {
     "test:tla": "node ci/tla.mjs",
     "test:lean": "node ci/lean.mjs",
-    "test:browser": "node tests/probe.mjs && node tests/storage.mjs",
-    "test": "npm run test:tla && npm run test:lean && npm run test:browser"
+    "test:browser": "node tests/probe.mjs && node tests/storage.mjs && npm run test:restaurant && npm run test:contract",
+    "test": "npm run test:tla && npm run test:lean && npm run test:browser",
+    "test:restaurant": "node tests/stages.mjs fixed && node tests/resend.mjs && node tests/restaurant.mjs",
+    "test:contract": "node tests/examiner.mjs app/server.mjs evidence/browser/contract.json && node tests/examiner.mjs app/server.mjs evidence/browser/contract2.json --second"
   },
   "devDependencies": {
     "playwright-core": "1.65.1"

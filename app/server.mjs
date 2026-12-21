@@ -5,8 +5,19 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { menu, openStore, OrderError } from './store.mjs';
 
-const pages = ['/order', '/order/confirm', '/order/complete', '/kitchen'];
-const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml' };
+const pages = [
+  '/order',
+  '/order/confirm',
+  '/order/complete',
+  '/kitchen',
+  '/history',
+];
+const types = {
+  html: 'text/html',
+  js: 'text/javascript',
+  css: 'text/css',
+  svg: 'image/svg+xml',
+};
 
 async function body(req) {
   const chunks = [];
@@ -45,27 +56,47 @@ export async function start({
   async function route(req, res) {
     const { method, headers } = req;
     const { pathname } = new URL(req.url, url);
-    if ('http://' + headers.host !== url || (headers.origin && headers.origin !== url))
+    if (
+      'http://' + headers.host !== url ||
+      (headers.origin && headers.origin !== url)
+    )
       throw new OrderError(403, '接続元を確認してください');
     const token = /(?:^|;\s*)kina=([^;]+)/.exec(headers.cookie ?? '')?.[1];
     const user = sessions.get(token);
-    if ((pathname === '/kitchen' || pathname.startsWith('/api/kitchen/')) && !user?.staffId)
+    if (
+      (pathname === '/kitchen' || pathname.startsWith('/api/kitchen/')) &&
+      !user?.staffId
+    )
       throw new OrderError(403, '厨房用セッションが必要です');
 
     if (method === 'GET' && pages.includes(pathname)) {
       if (pathname === '/order' && !user) {
         const id = issue({ visitId: randomUUID(), table: '03' });
-        res.setHeader('Set-Cookie', `kina=${id}; Path=/; HttpOnly; SameSite=Strict`);
+        res.setHeader(
+          'Set-Cookie',
+          `kina=${id}; Path=/; HttpOnly; SameSite=Strict`,
+        );
       }
       return sendFile(res, 'index.html');
     }
-    if (method === 'GET' && (/^\/(app\.js|style\.css)$/.test(pathname) ||
-        /^\/(?:[\w-]+\/)*[\w-]+\.svg$/.test(pathname)))
+    if (
+      method === 'GET' &&
+      (/^\/(app\.js|style\.css)$/.test(pathname) ||
+        /^\/(?:[\w-]+\/)*[\w-]+\.svg$/.test(pathname))
+    )
       return sendFile(res, pathname.slice(1));
 
     if (method === 'GET' && pathname === '/api/menu') {
       if (!user) throw new OrderError(403, '来店セッションが必要です');
-      return json(res, 200, { items: menu, visitId: user.visitId, table: user.table });
+      return json(res, 200, {
+        items: menu,
+        visitId: user.visitId,
+        table: user.table,
+      });
+    }
+    if (method === 'GET' && pathname === '/api/orders') {
+      if (!user?.visitId) throw new OrderError(403, '来店セッションが必要です');
+      return json(res, 200, { orders: store.visitOrders(user.visitId) });
     }
     if (method === 'POST' && pathname === '/api/orders') {
       if (!user?.visitId) throw new OrderError(403, '来店セッションが必要です');
@@ -77,23 +108,32 @@ export async function start({
     const ticket = /^\/api\/kitchen\/orders\/(\d+)$/.exec(pathname);
     if (method === 'PATCH' && ticket) {
       const next = (await body(req))?.status;
-      if (typeof next !== 'string') throw new OrderError(400, '状態を指定してください');
-      return json(res, 200, store.advance(user.staffId, Number(ticket[1]), next));
+      if (typeof next !== 'string')
+        throw new OrderError(400, '状態を指定してください');
+      return json(
+        res,
+        200,
+        store.advance(user.staffId, Number(ticket[1]), next),
+      );
     }
     throw new OrderError(404, '見つかりません');
   }
 
   async function sendFile(res, file) {
     const data = await readFile(join(webDir, file));
-    res.writeHead(200, { 'Content-Type': types[file.split('.').at(-1)] + '; charset=utf-8' });
+    res.writeHead(200, {
+      'Content-Type': types[file.split('.').at(-1)] + '; charset=utf-8',
+    });
     res.end(data);
   }
 
   const server = createServer((req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     route(req, res).catch((error) => {
-      if (error instanceof OrderError) return json(res, error.status, { error: error.message });
-      if (error.code === 'ENOENT') return json(res, 404, { error: '見つかりません' });
+      if (error instanceof OrderError)
+        return json(res, error.status, { error: error.message });
+      if (error.code === 'ENOENT')
+        return json(res, 404, { error: '見つかりません' });
       console.error(error);
       json(res, 500, { error: 'サーバーエラー' });
     });
@@ -107,7 +147,13 @@ export async function start({
     url,
     db: store.db,
     kitchenCookie() {
-      return { name: 'kina', value: issue({ staffId: randomUUID() }), url, httpOnly: true, sameSite: 'Strict' };
+      return {
+        name: 'kina',
+        value: issue({ staffId: randomUUID() }),
+        url,
+        httpOnly: true,
+        sameSite: 'Strict',
+      };
     },
     close() {
       server.close();

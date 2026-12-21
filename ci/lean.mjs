@@ -16,7 +16,15 @@ function lean(...args) {
       timeout: 120000,
     });
   } catch (e) {
-    console.error(e.stdout);
+    const source = readFileSync(resolve(cwd, 'Kina.lean'), 'utf8').split(
+      /\r?\n/,
+    );
+    const log = String(e.stdout || '') + String(e.stderr || '');
+    writeFileSync(resolve(out, 'compilation.log'), log);
+    for (const [, line] of log.matchAll(/Kina\.lean:(\d+):\d+: error/g)) {
+      console.error(source[Number(line) - 1]);
+    }
+    console.error(log.slice(0, 1600));
     throw e;
   }
 }

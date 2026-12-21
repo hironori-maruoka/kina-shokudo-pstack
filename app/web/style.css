@@ -164,3 +164,12 @@ time { font-size: 17px; }
   .counter button { width: 34px; height: 34px; }
   .controls strong, .ticket .line { font-size: 16px; }
 }
+
+#history-orders { display:grid; gap:12px; margin-top:16px; }
+.history-order.paper { padding:16px 20px; margin:0 auto; }
+.history-order .tab strong { font-size:26px; }
+.history-order p { text-align:left; margin:2px 0; color:var(--ink); }
+.history-order .amount { margin-top:8px; }
+.history-order .amount strong { font-size:24px; }
+
+.secondary:disabled { opacity: .5; pointer-events: none; }

@@ -20,8 +20,13 @@ function priceItems(items) {
   return items.map((item) => {
     const product = menu.find((p) => p.productId === item?.productId);
     const quantity = item?.quantity;
-    if (!product || seen.has(product.productId) ||
-        !Number.isInteger(quantity) || quantity < 1 || quantity > 9)
+    if (
+      !product ||
+      seen.has(product.productId) ||
+      !Number.isInteger(quantity) ||
+      quantity < 1 ||
+      quantity > 9
+    )
       throw new OrderError(400, '商品または数量が正しくありません');
     seen.add(product.productId);
     return { ...product, quantity };
@@ -70,28 +75,57 @@ export function openStore(dbPath, failAfterHeader) {
 
   function place(guest, input) {
     const requestId = input?.requestId;
-    if (typeof requestId !== 'string' || !requestId.trim() || requestId.length > 128)
+    if (
+      typeof requestId !== 'string' ||
+      !requestId.trim() ||
+      requestId.length > 128
+    )
       throw new OrderError(400, '注文の識別子が正しくありません');
     const items = priceItems(input.items);
-    const total = items.reduce((sum, item) => sum + item.quantity * item.priceYen, 0);
+    const total = items.reduce(
+      (sum, item) => sum + item.quantity * item.priceYen,
+      0,
+    );
     db.exec('BEGIN IMMEDIATE');
     try {
-      const previous = db.prepare(`
+      const previous = db
+        .prepare(
+          `
         SELECT id FROM orders WHERE visit_id = ? AND request_id = ?
-      `).get(guest.visitId, requestId);
+      `,
+        )
+        .get(guest.visitId, requestId);
       if (previous) {
         const order = orderById(previous.id);
-        if (order.items.length !== items.length || items.some((item) =>
-          !order.items.some((saved) => saved.productId === item.productId &&
-            saved.quantity === item.quantity)))
+        if (
+          order.items.length !== items.length ||
+          items.some(
+            (item) =>
+              !order.items.some(
+                (saved) =>
+                  saved.productId === item.productId &&
+                  saved.quantity === item.quantity,
+              ),
+          )
+        )
           throw new OrderError(409, '同じ注文の識別子で明細を変更できません');
         db.exec('COMMIT');
         return { order, created: false };
       }
-      const { lastInsertRowid: id } = db.prepare(`
+      const { lastInsertRowid: id } = db
+        .prepare(
+          `
         INSERT INTO orders (visit_id, table_no, request_id, created_at, total_yen)
         VALUES (?, ?, ?, ?, ?)
-      `).run(guest.visitId, guest.table, requestId, new Date().toISOString(), total);
+      `,
+        )
+        .run(
+          guest.visitId,
+          guest.table,
+          requestId,
+          new Date().toISOString(),
+          total,
+        );
       if (failAfterHeader) {
         failAfterHeader = false;
         throw new OrderError(500, '保存中にエラーが起きました');
@@ -112,22 +146,37 @@ export function openStore(dbPath, failAfterHeader) {
   }
 
   function kitchenOrders() {
-    return db.prepare('SELECT id FROM orders ORDER BY id').all().map(({ id }) => orderById(id));
+    return db
+      .prepare('SELECT id FROM orders ORDER BY id')
+      .all()
+      .map(({ id }) => orderById(id));
   }
 
   function advance(staffId, id, next) {
-    if (!Number.isSafeInteger(id)) throw new OrderError(404, '伝票が見つかりません');
-    const { changes } = db.prepare(`
+    if (!Number.isSafeInteger(id))
+      throw new OrderError(404, '伝票が見つかりません');
+    const { changes } = db
+      .prepare(
+        `
       UPDATE orders SET status = ?, staff_id = COALESCE(staff_id, ?)
       WHERE id = ? AND (
         (status = 'accepted' AND ? = 'cooking') OR
         (status = 'cooking' AND ? = 'served')
       )
-    `).run(next, staffId, id, next, next);
+    `,
+      )
+      .run(next, staffId, id, next, next);
     const order = orderById(id);
-    if (!changes) throw new OrderError(409, '伝票の現在の状態を確認してください');
+    if (!changes)
+      throw new OrderError(409, '伝票の現在の状態を確認してください');
     return order;
   }
 
-  return { db, place, kitchenOrders, advance };
+  function visitOrders(visitId) {
+    return db
+      .prepare('SELECT id FROM orders WHERE visit_id = ? ORDER BY id DESC')
+      .all(visitId)
+      .map(({ id }) => orderById(id));
+  }
+  return { db, place, kitchenOrders, advance, visitOrders };
 }
