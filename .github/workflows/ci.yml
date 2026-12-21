@@ -1,0 +1,125 @@
+name: Kina CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tla:
+    name: TLA+ (TLC)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.11.0'
+          package-manager-cache: false
+      - name: Check 4 finite models and their counterexamples
+        run: |
+          java -version
+          export TLA2TOOLS="$RUNNER_TEMP/tla2tools.jar"
+          curl -fsSL --retry 2 -o "$TLA2TOOLS" https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
+          npm run test:tla
+          test -s evidence/tla/results.json
+      - name: Preserve tla evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: tla-${{ github.sha }}-${{ github.run_attempt }}
+          path: evidence/tla/
+          if-no-files-found: error
+          retention-days: 14
+
+  lean:
+    name: Lean 4
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.11.0'
+          package-manager-cache: false
+      - name: Install pinned Lean release
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 2 -o lean.tar.zst https://github.com/leanprover/lean4/releases/download/v4.34.1/lean-4.34.1-linux.tar.zst
+          echo '47bf4bbd78f70c2e9670598ab7124d92b6efb7330ff33e5fbb4030f6fd72e4e4  lean.tar.zst' | sha256sum -c -
+          tar --zstd -xf lean.tar.zst
+          echo "$RUNNER_TEMP/lean-4.34.1-linux/bin" >> "$GITHUB_PATH"
+      - name: Prove theorems, audit axioms and compare against SQLite
+        run: |
+          npm run test:lean
+          test -s evidence/lean/axioms.log
+          test -s evidence/lean/vectors.csv
+      - name: Preserve lean evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: lean-${{ github.sha }}-${{ github.run_attempt }}
+          path: evidence/lean/
+          if-no-files-found: error
+          retention-days: 14
+
+  browser:
+    name: Playwright (Chromium)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.11.0'
+          package-manager-cache: false
+      - name: Install browser
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node node_modules/playwright-core/cli.js install --with-deps --only-shell chromium
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+      - name: Replay delayed responses, retries and kitchen conflicts
+        run: |
+          npm run test:browser
+          test -s evidence/browser/results.json
+          test -s evidence/browser/fixed-after-reload.png
+      - name: Preserve browser evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: browser-${{ github.sha }}-${{ github.run_attempt }}
+          path: evidence/browser/
+          if-no-files-found: error
+          retention-days: 14
+
+  gate:
+    name: kina-ci-gate
+    needs: [tla, lean, browser]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require all three checks
+        env:
+          TLC: ${{ needs.tla.result }}
+          LEAN: ${{ needs.lean.result }}
+          BROWSER: ${{ needs.browser.result }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          echo "Head: $HEAD_SHA | Base: $BASE_SHA | Tested: $GITHUB_SHA"
+          echo "TLA+: $TLC | Lean: $LEAN | Playwright: $BROWSER" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$TLC" = success
+          test "$LEAN" = success
+          test "$BROWSER" = success
